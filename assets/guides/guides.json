@@ -1,0 +1,191 @@
+[
+ {
+  "id": "hotel-manager",
+  "app": "NYANSATEK Hotel & Lodge",
+  "user": "Managers & Owners",
+  "helpLine": "Rooms and rates · Bookings · Check-out invoices · Payments · Staff",
+  "sections": [
+   {
+    "title": "Signing in",
+    "steps": [
+     {
+      "label": "Sign in with your email and the password we sent you"
+     },
+     {
+      "label": "Choose your own password the first time"
+     },
+     {
+      "label": "Forgot it? Tap Forgot password"
+     }
+    ]
+   },
+   {
+    "title": "Setting up your rooms",
+    "steps": [
+     {
+      "label": "Rooms setup → Add room: number, type, nightly rate"
+     },
+     {
+      "label": "Change a rate any time; take a room out of service"
+     }
+    ]
+   },
+   {
+    "title": "The room board",
+    "steps": [
+     {
+      "label": "Every room at a glance"
+     }
+    ]
+   },
+   {
+    "title": "Bookings and check-in",
+    "steps": [
+     {
+      "label": "New reservation: room, guest, dates, deposit"
+     },
+     {
+      "label": "It refuses a room that is already booked"
+     },
+     {
+      "label": "Guest arrives: tap the room → Check in"
+     }
+    ]
+   },
+   {
+    "title": "During the stay",
+    "steps": [
+     {
+      "label": "Add a charge: breakfast, laundry, room service"
+     },
+     {
+      "label": "Take payment, or extend the stay"
+     }
+    ]
+   },
+   {
+    "title": "Check-out",
+    "steps": [
+     {
+      "label": "Check out → payment → invoice"
+     },
+     {
+      "label": "The room goes to cleaning, then Mark as clean"
+     }
+    ]
+   },
+   {
+    "title": "Payments",
+    "steps": [
+     {
+      "label": "Payments: today's cash, MoMo and card"
+     }
+    ]
+   },
+   {
+    "title": "Staff logins and your plan",
+    "steps": [
+     {
+      "label": "Settings → Users → Add user"
+     },
+     {
+      "label": "Each role sees only its own screens"
+     },
+     {
+      "label": "Someone leaves? Edit → switch them off"
+     },
+     {
+      "label": "Your plan: renew from Settings"
+     }
+    ]
+   },
+   {
+    "title": "No internet? Keep working",
+    "steps": [
+     {
+      "label": "Offline: keep working, it catches up later"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotel-frontdesk",
+  "app": "NYANSATEK Hotel & Lodge",
+  "user": "Front Desk",
+  "helpLine": "Room board · Bookings · Check-in and check-out · Payments",
+  "sections": [
+   {
+    "title": "Signing in",
+    "steps": [
+     {
+      "label": "Sign in with the username the owner gave you"
+     },
+     {
+      "label": "Choose your own password the first time"
+     }
+    ]
+   },
+   {
+    "title": "The room board",
+    "steps": [
+     {
+      "label": "Every room at a glance"
+     }
+    ]
+   },
+   {
+    "title": "Bookings and check-in",
+    "steps": [
+     {
+      "label": "New reservation: room, guest, dates, deposit"
+     },
+     {
+      "label": "It refuses a room that is already booked"
+     },
+     {
+      "label": "Guest arrives: tap the room → Check in"
+     }
+    ]
+   },
+   {
+    "title": "During the stay",
+    "steps": [
+     {
+      "label": "Add a charge: breakfast, laundry, room service"
+     },
+     {
+      "label": "Take payment, or extend the stay"
+     }
+    ]
+   },
+   {
+    "title": "Check-out",
+    "steps": [
+     {
+      "label": "Check out → payment → invoice"
+     },
+     {
+      "label": "The room goes to cleaning, then Mark as clean"
+     }
+    ]
+   },
+   {
+    "title": "Payments",
+    "steps": [
+     {
+      "label": "Payments: today's cash, MoMo and card"
+     }
+    ]
+   },
+   {
+    "title": "No internet? Keep working",
+    "steps": [
+     {
+      "label": "Offline: keep working, it catches up later"
+     }
+    ]
+   }
+  ]
+ }
+]

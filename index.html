@@ -805,6 +805,27 @@ const takePayment=(b,after)=>K.formModal({title:'Take payment \u2014 '+b.ref,sav
   foot:'<p class="small muted" style="margin-top:12px">Balance due <b>'+money(balance(b))+'</b></p>',
   onSave:v=>{if(!(v.amount>0)){K.toast('Enter an amount','bad');return false;}b.paid=(b.paid||0)+v.amount;pay(b,v.amount,v.method);K.save();K.log('Payment '+money(v.amount)+' ('+v.method+') \u2014 '+b.ref);if(after)after();K.toast('Payment recorded','ok');}});
 
+
+// How to use: the narrated video for the signed-in person's role, the other roles' videos, and the written steps
+const NT_GUIDE_ROLES={"Front desk": "hotel-frontdesk"},NT_GUIDE_DEFAULT='hotel-manager';
+function ntHowto(el){
+  const e=K.esc;
+  el.innerHTML=K.empty('Loading the guides\u2026');
+  fetch('assets/guides/guides.json').then(r=>r.json()).then(G=>{
+   const u=K.user()||{};const mine=(u.isOwner?null:NT_GUIDE_ROLES[u.role])||NT_GUIDE_DEFAULT;
+   let cur=mine;
+   const draw=()=>{
+    const g=G.find(x=>x.id===cur)||G[0];
+    el.innerHTML='<div class="card" style="padding:14px"><video controls playsinline preload="none" poster="assets/guides/'+g.id+'.jpg" style="width:100%;border-radius:10px;background:#000;aspect-ratio:16/9;display:block" aria-label="Video guide: '+e(g.app)+' for '+e(g.user)+'"><source src="assets/guides/'+g.id+'.mp4" type="video/mp4"></video>'+
+     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><div><b>'+e(g.app)+' \u2014 for '+e(g.user)+'</b><div class="small muted">'+e(g.helpLine||'')+'</div></div>'+
+     (G.length>1?'<div class="chips">'+G.map(x=>'<button type="button" class="'+(x.id===cur?'on':'')+'" data-g="'+x.id+'">'+e(x.user)+'</button>').join('')+'</div>':'')+'</div></div>'+
+     '<div class="grid2" style="margin-top:14px">'+g.sections.map(s=>'<div class="card"><h3>'+e(s.title)+'</h3><ol style="margin:6px 0 0 18px;line-height:1.6">'+s.steps.map(st=>'<li>'+e(st.label)+'</li>').join('')+'</ol>'+(s.tip?'<p class="small muted" style="margin-top:8px">'+e(s.tip.label)+'</p>':'')+'</div>').join('')+'</div>';
+    el.querySelectorAll('[data-g]').forEach(b=>{b.onclick=()=>{cur=b.dataset.g;draw();window.scrollTo(0,0);};});
+   };
+   draw();
+  }).catch(()=>{el.innerHTML=K.empty('The guides need the internet the first time','Connect and open How to use again.');});
+}
+
 const APP_CONFIG={
  cloudSeed(K){return {};},
  cloudTagline:'Rooms, bookings, guest bills, payments and check-out invoices. Saved online and on your device, so the front desk keeps working without internet.',
@@ -812,7 +833,7 @@ const APP_CONFIG={
  ink:'#22303f',accent:'#b8925a',accentInk:'#20160a',smsBalance:294,
  tagline:'Rooms, bookings, guest bills and check-out invoices \u2014 running on the front desk computer.',
  users:[{name:'Mavis Adjei',role:'Front desk'},{name:'Kwabena Osei',role:'Manager'}],
- nav:[{id:'rooms',label:'Room board',icon:'bed'},{id:'bookings',label:'Bookings',icon:'cal'},{id:'guests',label:'Guests',icon:'users'},{id:'payments',label:'Payments',icon:'rcpt'},{id:'setup',label:'Rooms setup',icon:'gear',roles:['Manager']}],
+ nav:[{id:'rooms',label:'Room board',icon:'bed'},{id:'bookings',label:'Bookings',icon:'cal'},{id:'guests',label:'Guests',icon:'users'},{id:'payments',label:'Payments',icon:'rcpt'},{id:'setup',label:'Rooms setup',icon:'gear',roles:['Manager']},{id:'howto',label:'How to use',icon:'book'}],
 
  seed(K){
   const r=K.rng(41),t=today();
@@ -841,6 +862,7 @@ const APP_CONFIG={
  },
 
  views:{
+  howto(el){ntHowto(el);},
   rooms(el){
    const st={f:0};const FL=['All rooms','Available','Occupied','Cleaning'];
    const arrival=r=>T('bookings').find(b=>b.roomId===r.id&&b.status==='reserved'&&b.checkIn<=today());
