@@ -349,12 +349,12 @@ const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fmtDate=s=>{if(!s)return '\u2014';const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();};
 const fmtDay=s=>{const d=parse(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];};
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());};
-const money=n=>'GH\u20B5'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const LOC=()=>window.NT_LOC||{s:'GH\u20B5',d:2}; const CURS=()=>LOC().s.trim(); const money=n=>{const c=LOC();return c.s+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:c.d,maximumFractionDigits:c.d});};
 const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
 const firstName=n=>{n=String(n||'').replace(/^((mr|mrs|ms|dr|pharm|rev|pastor|elder|nurse|madam|hon|prof|deaconess|deacon)\.?\s+)+/i,'');return n.split(/\s+/)[0]||'';};
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const hex2rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';};
-Object.assign(K,{firstName,esc,pad,today,addDays,diffDays,fmtDate,fmtDay,nowTime,money,sum,initials,dstr,parse});
+Object.assign(K,{firstName,esc,pad,today,addDays,diffDays,fmtDate,fmtDay,nowTime,money,sum,initials,dstr,parse,cur:CURS});
 K.rng=seed=>{let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};};
 K.pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
 
@@ -840,7 +840,7 @@ const invoice=b=>{const r=roomOf(b.roomId);return{title:'Guest invoice',meta:[['
 // every payment is kept with its date and method, for the daily cash / MoMo / card totals
 const pay=(b,amount,method)=>{amount=Number(amount)||0;if(!(amount>0))return;add('payments',{bookingId:b.id,ref:b.ref,guest:gOf(b.guestId).name,amount,method:method||'Cash',date:today(),by:(K.user()||{}).name||''});};
 const takePayment=(b,after)=>K.formModal({title:'Take payment \u2014 '+b.ref,saveLabel:'Record payment',
-  fields:[{k:'amount',l:'Amount received (GH\u20B5)',t:'number',step:'0.01',def:balance(b),req:1},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
+  fields:[{k:'amount',l:'Amount received ('+K.cur()+')',t:'number',step:'0.01',def:balance(b),req:1},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
   foot:'<p class="small muted" style="margin-top:12px">Balance due <b>'+money(balance(b))+'</b></p>',
   onSave:v=>{if(!(v.amount>0)){K.toast('Enter an amount','bad');return false;}b.paid=(b.paid||0)+v.amount;pay(b,v.amount,v.method);K.save();K.log('Payment '+money(v.amount)+' ('+v.method+') \u2014 '+b.ref);if(after)after();K.toast('Payment recorded','ok');}});
 
@@ -937,17 +937,17 @@ const APP_CONFIG={
        (b?'<span class="who">'+esc(gOf(b.guestId).name)+'</span><small>until '+fmtDay(b.checkOut)+'</small>':a?'<span class="who">Arriving: '+esc(gOf(a.guestId).name)+'</span>':'<span class="who">'+({available:'Ready to let',cleaning:'Being cleaned',maintenance:'Out of service'}[r.status]||'')+'</span>')+'</button>';}).join('')+'</div>';
     if(!rs.length)el.querySelector('.rooms').outerHTML=K.empty('No rooms yet','Add your rooms, their types and nightly rates under Rooms setup.');
    };
-   const addCharge=b=>K.formModal({title:'Add a charge',fields:[{k:'d',l:'What for',t:'select',opts:['Breakfast','Laundry','Room service','Minibar','Airport pickup','Other'],blank:false},{k:'amount',l:'Amount (GH\u20B5)',t:'number',step:'0.01',req:1}],
+   const addCharge=b=>K.formModal({title:'Add a charge',fields:[{k:'d',l:'What for',t:'select',opts:['Breakfast','Laundry','Room service','Minibar','Airport pickup','Other'],blank:false},{k:'amount',l:'Amount ('+K.cur()+')',t:'number',step:'0.01',req:1}],
      onSave:v=>{if(!(v.amount>0)){K.toast('Enter an amount','bad');return false;}b.charges=b.charges||[];b.charges.push({d:v.d,amount:v.amount,date:today()});K.save();K.log(v.d+' '+money(v.amount)+' \u2014 room '+roomOf(b.roomId).no);draw();K.toast('Charge added','ok');}});
    const checkout=b=>K.formModal({title:'Check out \u2014 room '+roomOf(b.roomId).no,saveLabel:'Check out and show invoice',
-     fields:[{k:'pay',l:'Payment received now (GH\u20B5)',t:'number',step:'0.01',def:balance(b)},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
+     fields:[{k:'pay',l:'Payment received now ('+K.cur()+')',t:'number',step:'0.01',def:balance(b)},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
      foot:'<p class="small muted" style="margin-top:12px">Total <b>'+money(total(b))+'</b> \u00B7 paid so far <b>'+money(b.paid||0)+'</b> \u00B7 balance <b>'+money(balance(b))+'</b></p>',
      onSave:v=>{b.paid=(b.paid||0)+(v.pay||0);pay(b,v.pay,v.method);b.status='out';b.checkOut=today()<b.checkIn?b.checkIn:today();upd('rooms',b.roomId,{status:'cleaning'});K.save();K.log('Checked out '+gOf(b.guestId).name);draw();K.showReceipt(invoice(b));}});
-   const walkin=r=>K.formModal({title:'Check in a guest \u2014 room '+r.no,saveLabel:'Check in',fields:[{k:'guestId',l:'Existing guest',t:'pick',opts:gOpts,w:'full',hint:'Or leave empty and type a new guest below.'},{k:'gname',l:'New guest name'},{k:'gphone',l:'New guest phone',t:'tel'},{k:'ns',l:'Nights',t:'number',min:1,def:1,req:1},{k:'paid',l:'Paid now (GH\u20B5)',t:'number',step:'0.01',def:0},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
+   const walkin=r=>K.formModal({title:'Check in a guest \u2014 room '+r.no,saveLabel:'Check in',fields:[{k:'guestId',l:'Existing guest',t:'pick',opts:gOpts,w:'full',hint:'Or leave empty and type a new guest below.'},{k:'gname',l:'New guest name'},{k:'gphone',l:'New guest phone',t:'tel'},{k:'ns',l:'Nights',t:'number',min:1,def:1,req:1},{k:'paid',l:'Paid now ('+K.cur()+')',t:'number',step:'0.01',def:0},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
      onSave:v=>{let gid=v.guestId;if(!gid){if(!v.gname){K.toast('Choose or enter a guest','bad');return false;}gid=add('guests',{name:v.gname,phone:v.gphone,idType:'Ghana Card',idNo:'',nationality:'Ghanaian'}).id;}
       const out=addDays(today(),Math.max(1,v.ns));if(overlap(r.id,today(),out)){K.toast('This room is reserved during those dates','bad');return false;}
       const bk=add('bookings',{ref:K.code('BK-','bookings','ref'),roomId:r.id,guestId:gid,checkIn:today(),checkOut:out,status:'in',paid:v.paid||0,charges:[]});pay(bk,v.paid,v.method);r.status='occupied';K.save();K.log('Checked in '+gOf(gid).name+' \u2014 room '+r.no);draw();K.toast('Guest checked in','ok');}});
-   const resForm=roomId=>K.formModal({title:'New reservation',saveLabel:'Save reservation',fields:[{k:'roomId',l:'Room',t:'select',opts:rOpts,req:1,w:'full'},{k:'guestId',l:'Guest',t:'pick',opts:gOpts,req:1,w:'full',hint:'Add new guests under Guests first.'},{k:'checkIn',l:'Arrival',t:'date',req:1},{k:'checkOut',l:'Departure',t:'date',req:1},{k:'paid',l:'Deposit paid (GH\u20B5)',t:'number',step:'0.01',def:0},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],values:{roomId:roomId||'',checkIn:addDays(today(),1),checkOut:addDays(today(),2)},
+   const resForm=roomId=>K.formModal({title:'New reservation',saveLabel:'Save reservation',fields:[{k:'roomId',l:'Room',t:'select',opts:rOpts,req:1,w:'full'},{k:'guestId',l:'Guest',t:'pick',opts:gOpts,req:1,w:'full',hint:'Add new guests under Guests first.'},{k:'checkIn',l:'Arrival',t:'date',req:1},{k:'checkOut',l:'Departure',t:'date',req:1},{k:'paid',l:'Deposit paid ('+K.cur()+')',t:'number',step:'0.01',def:0},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],values:{roomId:roomId||'',checkIn:addDays(today(),1),checkOut:addDays(today(),2)},
      onSave:v=>{if(v.checkOut<=v.checkIn){K.toast('Departure must be after arrival','bad');return false;}if(overlap(v.roomId,v.checkIn,v.checkOut)){K.toast('That room is already booked for those dates','bad');return false;}
       const b=add('bookings',{ref:K.code('BK-','bookings','ref'),roomId:v.roomId,guestId:v.guestId,checkIn:v.checkIn,checkOut:v.checkOut,status:'reserved',paid:v.paid||0,charges:[]});pay(b,v.paid,v.method);const g=gOf(v.guestId);
       if(g.phone)K.sms(g.phone,K.S.settings.org+': Booking '+b.ref+' confirmed. Room '+roomOf(v.roomId).no+', '+fmtDate(v.checkIn)+' to '+fmtDate(v.checkOut)+'. Total '+money(total(b))+'.','Booking',g.name);draw();K.toast('Reservation saved','ok');}});
@@ -975,7 +975,7 @@ const APP_CONFIG={
     chips:[{l:'All'},{l:'Reserved',fn:b=>b.status==='reserved'},{l:'In-house',fn:b=>b.status==='in'},{l:'Checked out',fn:b=>b.status==='out'}],
     cols:[{l:'Booking',f:b=>'<b>'+esc(b.ref)+'</b><span class="sub2">'+esc(gOf(b.guestId).name)+'</span>'},{l:'Room',f:b=>{const r=roomOf(b.roomId);return r?esc(r.no)+'<span class="sub2">'+esc(r.type)+'</span>':'';}},{l:'Stay',f:b=>fmtDate(b.checkIn)+' \u2192 '+fmtDate(b.checkOut)+'<span class="sub2">'+nights(b)+' night'+(nights(b)>1?'s':'')+'</span>'},
      {l:'Total',cls:'num',f:b=>money(total(b))},{l:'Balance',cls:'num',f:b=>balance(b)>0?badge(money(balance(b)),'warn'):badge('Settled','ok')},{l:'Status',f:b=>badge(stLbl[b.status],stTone[b.status])}],
-    fields:[{k:'roomId',l:'Room',t:'select',opts:rOpts,req:1,w:'full'},{k:'guestId',l:'Guest',t:'pick',opts:gOpts,req:1,w:'full'},{k:'checkIn',l:'Arrival',t:'date',req:1},{k:'checkOut',l:'Departure',t:'date',req:1},{k:'paid',l:'Deposit (new bookings only, GH\u20B5)',t:'number',step:'0.01',hint:'Later payments: Take payment on the booking or the Room board.'},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
+    fields:[{k:'roomId',l:'Room',t:'select',opts:rOpts,req:1,w:'full'},{k:'guestId',l:'Guest',t:'pick',opts:gOpts,req:1,w:'full'},{k:'checkIn',l:'Arrival',t:'date',req:1},{k:'checkOut',l:'Departure',t:'date',req:1},{k:'paid',l:'Deposit (new bookings only, '+K.cur()+')',t:'number',step:'0.01',hint:'Later payments: Take payment on the booking or the Room board.'},{k:'method',l:'Method',t:'select',opts:['Cash','Mobile Money','Card'],blank:false}],
     defaults:()=>({checkIn:addDays(today(),1),checkOut:addDays(today(),2),paid:0}),
     validate:(v,row)=>v.checkOut<=v.checkIn?'Departure must be after arrival':((!row||row.status==='reserved'||row.status==='in')&&overlap(v.roomId,v.checkIn,v.checkOut,row&&row.id)?'That room is already booked for those dates':null),
     before:(v,row)=>{v.paid=row?(row.paid||0):(v.paid||0);if(!row){v.ref=K.code('BK-','bookings','ref');v.status='reserved';v.charges=[];}return v;},
@@ -1002,7 +1002,7 @@ const APP_CONFIG={
   setup(el){
    K.crud(el,{table:'rooms',noun:'room',addLabel:'Add room',search:['no','type'],sort:(a,b)=>String(a.no).localeCompare(String(b.no),undefined,{numeric:true}),
     cols:[{l:'Room',f:r=>'<b>'+esc(r.no)+'</b>'},{l:'Type',k:'type'},{l:'Nightly rate',cls:'num',f:r=>money(r.rate)},{l:'Status',f:r=>badge({available:'Ready',occupied:'Occupied',cleaning:'Cleaning',maintenance:'Out of service'}[r.status]||r.status,{available:'ok',occupied:'info',cleaning:'warn',maintenance:'bad'}[r.status])}],
-    fields:[{k:'no',l:'Room number or name',req:1},{k:'type',l:'Type',req:1,hint:'e.g. Standard, Deluxe, Suite'},{k:'rate',l:'Nightly rate (GH\u20B5)',t:'number',step:'0.01',req:1}],
+    fields:[{k:'no',l:'Room number or name',req:1},{k:'type',l:'Type',req:1,hint:'e.g. Standard, Deluxe, Suite'},{k:'rate',l:'Nightly rate ('+K.cur()+')',t:'number',step:'0.01',req:1}],
     defaults:()=>({type:'Standard'}),
     validate:(v,row)=>T('rooms').some(r=>r.id!==(row&&row.id)&&String(r.no).toLowerCase()===String(v.no).toLowerCase())?'There is already a room '+v.no:(!(v.rate>0)?'Enter the nightly rate':null),
     before:(v,row)=>{if(!row)v.status='available';return v;},
@@ -1024,7 +1024,7 @@ const APP_CONFIG={
   const wk=addDays(t,-6);
   return{
    kpis:[{l:'Occupancy',v:(inService?Math.round(occ/inService*100):0)+'%',s:occ+' of '+inService+' rooms',tone:'ok'},{l:'Arriving today',v:arr.length,s:'reservations'},{l:'Leaving today',v:dep.length,s:'check-outs due',tone:'warn'},{l:'Payments this week',v:money(sum(T('payments').filter(x=>x.date>=wk),x=>x.amount)),s:'cash, MoMo and card'}],
-   chart:{title:'Payments received \u2014 last 7 days (GH\u20B5)',unit:'money',data:K.lastDays(7,d=>sum(T('payments').filter(x=>x.date===d),x=>x.amount))},
+   chart:{title:'Payments received \u2014 last 7 days ('+K.cur()+')',unit:'money',data:K.lastDays(7,d=>sum(T('payments').filter(x=>x.date===d),x=>x.amount))},
    lists:[{title:'Today\u2019s arrivals and departures',items:arr.map(b=>({t:gOf(b.guestId).name,s:'Arriving \u00B7 room '+roomOf(b.roomId).no,r:'In'})).concat(dep.map(b=>({t:gOf(b.guestId).name,s:'Leaving \u00B7 room '+roomOf(b.roomId).no,r:'Out'}))),empty:'No arrivals or departures today.'}]
   };
  },
