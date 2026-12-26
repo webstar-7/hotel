@@ -1,0 +1,33 @@
+{
+"setup": {"t": "Configurer votre hôtel (dans cet ordre)", "jump": "Mise en route", "body": [["ol", [
+ "Vérifiez votre nom, votre téléphone et votre adresse, et ajoutez votre logo, dans Réglages. {go:settings|Ouvrir les Réglages}",
+ "Ouvrez <b>Configuration des chambres</b> et touchez <b>Ajouter une chambre</b> pour chaque chambre : numéro ou nom, catégorie (Standard, Deluxe…) et tarif par nuit. {go:setup}",
+ "Créez un identifiant pour chaque personne de l’accueil. {go:settings|Ouvrir les Réglages}",
+ "Saisissez les clients déjà en séjour : <b>Nouvelle réservation</b>, puis enregistrez leur arrivée. {go:bookings}",
+ "Choisissez quels SMS partent vers les clients (confirmations de réservation, Ghana uniquement). {go:settings|Ouvrir les Réglages}"]]]},
+"screens": {"t": "Ce que fait chaque écran", "jump": "Écrans", "body": [["screens", [
+ ["dashboard", "Vue d’ensemble", "Taux d’occupation, arrivées et départs du jour, et paiements de la semaine."],
+ ["rooms", "Tableau des chambres", "Toutes les chambres d’un coup d’œil : libre, réservée, occupée, en nettoyage ou hors service. Touchez une chambre pour agir."],
+ ["bookings", "Réservations", "Réservations et séjours : nouvelle réservation, arrivées du jour, en séjour, partis."],
+ ["guests", "Clients", "Votre liste de clients avec leurs pièces d’identité et tous leurs séjours passés."],
+ ["payments", "Paiements", "Chaque paiement reçu, en espèces, Mobile Money ou carte, pour n’importe quel jour ou période."],
+ ["setup", "Configuration des chambres", "Ajouter des chambres, changer les tarifs, mettre une chambre hors service."],
+ ["sms", "Messages", "Envoyer un SMS à un client ou à tout un groupe."],
+ ["settings", "Réglages", "Informations, logo, identifiants du personnel, SMS et nom d’expéditeur, votre formule."]]]]},
+"book": {"t": "Prendre une réservation", "jump": "Prendre une réservation", "body": [["ol", [
+ "Ouvrez <b>Réservations</b> → <b>Nouvelle réservation</b>. {go:bookings}",
+ "Choisissez la chambre et les dates. Une chambre déjà réservée à ces dates est refusée : aucune double réservation possible.",
+ "Choisissez un client existant, ou saisissez le nom et le téléphone du nouveau client.",
+ "Indiquez l’acompte payé et son mode de paiement, puis <b>Enregistrer la réservation</b>.",
+ "Au Ghana, le client reçoit un SMS de confirmation avec son numéro de réservation, sa chambre et ses dates (si les confirmations sont activées)."]]]},
+"stay": {"t": "Arrivée, séjour et départ", "jump": "Arrivée, séjour et départ", "body": [["ol", [
+ "Le client arrive : dans le <b>Tableau des chambres</b>, touchez sa chambre → <b>Enregistrer l’arrivée</b>. Notez le type et le numéro de sa pièce d’identité. Client sans réservation ? Touchez une chambre libre → <b>Enregistrer un client</b>. {go:rooms}",
+ "Pendant le séjour, touchez la chambre pour <b>Ajouter une prestation</b> (petit-déjeuner, blanchisserie, service en chambre), <b>Encaisser</b> ou <b>Prolonger d’une nuit</b>.",
+ "Au départ : touchez la chambre → <b>Enregistrer le départ</b>. Encaissez le solde, puis imprimez la facture pour le client.",
+ "La chambre passe <b>En nettoyage</b>. Une fois le ménage fait, touchez-la → <b>Marquer comme propre</b> et elle redevient libre.",
+ "Une chambre a besoin de réparations ? <b>Configuration des chambres</b> → <b>Hors service</b> ; elle ne peut plus être réservée jusqu’à <b>Remettre en service</b>. {go:setup}"]]]},
+"daily": {"t": "Chaque jour", "jump": "Chaque jour", "body": [["ul", [
+ "Le matin : consultez <b>Arrivées du jour</b> et <b>Départs du jour</b> dans Réservations. {go:bookings}",
+ "Dans la journée : tenez le Tableau des chambres à jour au fil des arrivées et des départs. {go:rooms}",
+ "Le soir : <b>Paiements</b> → Aujourd’hui, et comptez la caisse. {go:payments}"]]]}
+}
